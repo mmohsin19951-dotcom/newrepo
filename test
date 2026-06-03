@@ -1,0 +1,84 @@
+import 'package:flame/components.dart';
+import 'package:flame/events.dart';
+import 'package:flame/game.dart';
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(
+    GameWidget(
+      game: SkyHopperGame(),
+    ),
+  );
+}
+
+class SkyHopperGame extends FlameGame with TapDetector {
+  late Player player;
+
+  @override
+  Future<void> onLoad() async {
+    player = Player();
+    add(player);
+
+    add(
+      PlatformBlock(
+        position: Vector2(0, size.y - 40),
+        width: size.x,
+      ),
+    );
+  }
+
+  @override
+  void onTap() {
+    player.jump();
+  }
+}
+
+class Player extends RectangleComponent
+    with HasGameReference<SkyHopperGame> {
+  double velocityY = 0;
+  bool isGrounded = false;
+
+  final double gravity = 900;
+  final double jumpForce = -450;
+
+  Player()
+      : super(
+          size: Vector2(50, 50),
+          position: Vector2(100, 300),
+          paint: Paint()..color = Colors.blue,
+        );
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+
+    velocityY += gravity * dt;
+    position.y += velocityY * dt;
+
+    double groundY = game.size.y - 90;
+
+    if (position.y >= groundY) {
+      position.y = groundY;
+      velocityY = 0;
+      isGrounded = true;
+    }
+  }
+
+  void jump() {
+    if (isGrounded) {
+      velocityY = jumpForce;
+      isGrounded = false;
+    }
+  }
+}
+
+class PlatformBlock extends RectangleComponent {
+  PlatformBlock({
+    required Vector2 position,
+    required double width,
+  }) : super(
+          position: position,
+          size: Vector2(width, 40),
+          paint: Paint()..color = Colors.green,
+        );
+}
